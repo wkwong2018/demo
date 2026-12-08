@@ -1,0 +1,66 @@
+/* Wiki pages only. Colours and type come from /demo/styles.css. */
+
+.wiki-title {
+  font-size: clamp(2.3rem, 6vw, 3.8rem);
+}
+
+.wiki-note {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.toc {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+  border-bottom: 1px solid var(--line);
+  max-width: 65ch;
+}
+
+.toc li {
+  counter-increment: toc;
+  border-top: 1px solid var(--line);
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.3rem 0;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.toc a::before {
+  content: counter(toc, decimal-leading-zero);
+  color: var(--rust);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+
+.toc a:hover,
+.toc a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.source-line {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.placeholder {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  background: var(--paper-2);
+}
