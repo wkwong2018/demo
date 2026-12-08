@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business domain knowledge · Ricky Wong</title>
+  <meta name="description" content="Business domain notes from Ricky Wong's market-risk portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, and factor attribution.">
+  <meta name="author" content="Ricky Wong">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1c4a42">
+  <link rel="canonical" href="https://wkwong2018.github.io/demo/wiki/business-domain.html">
+  <link rel="icon" href="/demo/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/demo/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/demo/fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/demo/styles.css">
+  <link rel="stylesheet" href="/demo/wiki/wiki.css">
+</head>
+<body>
+  <a class="skip" href="/demo/wiki/business-domain.html#top">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/demo/#top">Ricky Wong</a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="/demo/#about">About</a></li>
+          <li><a href="/demo/#projects">Projects</a></li>
+          <li><a href="/demo/#experience">Experience</a></li>
+          <li><a href="/demo/#skills">Skills</a></li>
+          <li><a href="/demo/#certificates">Certificates</a></li>
+          <li><a href="/demo/#education">Education</a></li>
+          <li><a href="/demo/#contact">Contact</a></li>
+          <li><a href="/demo/wiki/business-domain.html" aria-current="page">Business knowledge</a></li>
+          <li><a href="/demo/wiki/technical.html">Technical knowledge</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <header class="hero wrap" id="top" tabindex="-1">
+      <p class="kicker">Wiki · Business domain knowledge</p>
+      <h1 class="wiki-title">Business domain knowledge</h1>
+      <p class="lede">Market-risk and finance concepts learned while building the projects in this repository, written down as I go.</p>
+      <p class="measure wiki-note">Notes from personal projects that use public or synthetic data. They are not investment advice and are not affiliated with any employer.</p>
+    </header>
+
+    <section id="contents" class="wrap">
+      <h2>Contents</h2>
+      <ol class="toc">
+        <li><a href="#market-risk-measures">Market risk measures</a></li>
+        <li><a href="#model-validation">Model validation and backtesting</a></li>
+        <li><a href="#limits">Limits and breach monitoring</a></li>
+        <li><a href="#pnl-explain">P&amp;L explain and attribution</a></li>
+        <li><a href="#reporting-data">Risk reporting data</a></li>
+        <li><a href="#ai-in-risk">Generative AI in risk workflows</a></li>
+        <li><a href="#to-add">Topics to add</a></li>
+      </ol>
+    </section>
+
+    <section id="market-risk-measures" class="wrap">
+      <p class="section-index" aria-hidden="true">01</p>
+      <h2>Market risk measures</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>Value at Risk (VaR) is a loss quantile: at confidence <em>c</em>, a loss larger than VaR is expected on about <em>1 − c</em> of sessions.</li>
+          <li>Expected Shortfall (ES) is the average loss beyond VaR, so it says something about the size of tail losses, which VaR does not.</li>
+          <li>Historical VaR and ES read the tail straight from past returns or P&amp;L. Parametric VaR and ES assume a distribution, usually Gaussian. On one day of equity data the Gaussian figures are often too small, because real returns are skewed and heavy-tailed.</li>
+          <li>Sign conventions matter. A gain is positive. VaR and ES are written as positive loss amounts.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-var-es">market-risk-var-es</a></p>
+      </div>
+    </section>
+
+    <section id="model-validation" class="wrap">
+      <p class="section-index" aria-hidden="true">02</p>
+      <h2>Model validation and backtesting</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>A VaR exception (hit) is a session whose realized loss is larger than the VaR forecast.</li>
+          <li>Kupiec's test checks unconditional coverage: is the hit rate close to <em>1 − c</em>?</li>
+          <li>Christoffersen's independence test checks whether hits cluster. Conditional coverage combines both.</li>
+          <li>These tests score VaR exceptions only. They do not score how large the losses beyond VaR are, so they are not an ES backtest.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-var-es">market-risk-var-es</a></p>
+      </div>
+    </section>
+
+    <section id="limits" class="wrap">
+      <p class="section-index" aria-hidden="true">03</p>
+      <h2>Limits and breach monitoring</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>A book limit caps a metric such as gross notional, daily loss, or historical VaR, per book.</li>
+          <li>Utilization is the metric divided by its limit. A breach is a value strictly above the limit.</li>
+          <li>Daily loss is <code>max(−P&amp;L, 0)</code>, so a gain can never breach a loss limit.</li>
+          <li>A metric that is reported but not limited (for example ES in the streaming lake demo) should be labelled that way, so a reader does not mistake it for a breach.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a></p>
+      </div>
+    </section>
+
+    <section id="pnl-explain" class="wrap">
+      <p class="section-index" aria-hidden="true">04</p>
+      <h2>P&amp;L explain and attribution</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>Session P&amp;L can be split into market P&amp;L (the price move on the opening quantity) and position P&amp;L (the price move on the quantity added or removed).</li>
+          <li>Residual is the gap between a reported session P&amp;L and the model. With no reported figure it is 0.</li>
+          <li>The market piece can be split again by factor, using stated betas and stated factor returns. What the factors do not explain is specific P&amp;L.</li>
+          <li>Adding-up rules should be exact: session = market + position + residual, and market = sum of factor P&amp;L + specific.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-pnl-attribution">market-risk-pnl-attribution</a></p>
+      </div>
+    </section>
+
+    <section id="reporting-data" class="wrap">
+      <p class="section-index" aria-hidden="true">05</p>
+      <h2>Risk reporting data</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>The main risk reporting feeds are market factors, positions, and P&amp;L, usually tied to a session date, desk, and book.</li>
+          <li>Data quality checks belong between landing and reporting: duplicate event ids, timestamps in one time zone, and notional that agrees with quantity times price.</li>
+          <li>A bronze / silver / gold layout keeps the raw payload, the cleaned and de-duplicated data, and the reporting panel apart.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a></p>
+      </div>
+    </section>
+
+    <section id="ai-in-risk" class="wrap">
+      <p class="section-index" aria-hidden="true">06</p>
+      <h2>Generative AI in risk workflows</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>A language model can turn a computed breach into a plain-English sentence, but the breach flag itself is computed before any sentence is written.</li>
+          <li>A deterministic template as the default, with a model as an opt-in, keeps the output testable.</li>
+          <li>Framed with the NIST AI Risk Management Framework functions (Govern, Map, Measure, Manage): a person decides when a model runs, the model sees only the fields it needs, its wording is reviewed, and its sentence is never an automatic limit action.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">07</p>
+      <h2>Topics to add</h2>
+      <div class="measure">
+        <p>Business domain topics from future projects will be added here, each with a link to the project that shows it.</p>
+        <p class="placeholder">No new entries yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="byline">Ricky Wong · Hong Kong SAR</p>
+      <ul class="contact-links">
+        <li><a href="/demo/wiki/technical.html">Technical knowledge</a></li>
+        <li><a href="/demo/#projects">Projects</a></li>
+        <li><a href="https://www.linkedin.com/in/wkwong3">LinkedIn</a></li>
+        <li><a href="https://github.com/wkwong2018">GitHub</a></li>
+      </ul>
+      <p class="colophon">Newsreader and Atkinson Hyperlegible are used under the <a href="/demo/fonts/OFL.txt">SIL Open Font License</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

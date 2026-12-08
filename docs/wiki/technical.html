@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technical knowledge · Ricky Wong</title>
+  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, and GitHub Pages.">
+  <meta name="author" content="Ricky Wong">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1c4a42">
+  <link rel="canonical" href="https://wkwong2018.github.io/demo/wiki/technical.html">
+  <link rel="icon" href="/demo/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/demo/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/demo/fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/demo/styles.css">
+  <link rel="stylesheet" href="/demo/wiki/wiki.css">
+</head>
+<body>
+  <a class="skip" href="/demo/wiki/technical.html#top">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/demo/#top">Ricky Wong</a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="/demo/#about">About</a></li>
+          <li><a href="/demo/#projects">Projects</a></li>
+          <li><a href="/demo/#experience">Experience</a></li>
+          <li><a href="/demo/#skills">Skills</a></li>
+          <li><a href="/demo/#certificates">Certificates</a></li>
+          <li><a href="/demo/#education">Education</a></li>
+          <li><a href="/demo/#contact">Contact</a></li>
+          <li><a href="/demo/wiki/business-domain.html">Business knowledge</a></li>
+          <li><a href="/demo/wiki/technical.html" aria-current="page">Technical knowledge</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <header class="hero wrap" id="top" tabindex="-1">
+      <p class="kicker">Wiki · Technical knowledge</p>
+      <h1 class="wiki-title">Technical knowledge</h1>
+      <p class="lede">Engineering choices, tools, and testing practices learned while building the projects in this repository.</p>
+      <p class="measure wiki-note">Notes from personal projects that use public or synthetic data. They are not affiliated with any employer.</p>
+    </header>
+
+    <section id="contents" class="wrap">
+      <h2>Contents</h2>
+      <ol class="toc">
+        <li><a href="#python-projects">Python project layout, tests, and lint</a></li>
+        <li><a href="#event-streaming">Event streaming: in-memory bus and Kafka</a></li>
+        <li><a href="#data-lake">Data lake layout: Parquet and ADLS-style paths</a></li>
+        <li><a href="#numerics">Numerical precision</a></li>
+        <li><a href="#ai-integration">Optional model integration</a></li>
+        <li><a href="#delivery">CI and static site delivery</a></li>
+        <li><a href="#to-add">Topics to add</a></li>
+      </ol>
+    </section>
+
+    <section id="python-projects" class="wrap">
+      <p class="section-index" aria-hidden="true">01</p>
+      <h2>Python project layout, tests, and lint</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>Each project is a standalone folder with a <code>src/</code> package, a <code>tests/</code> folder, and a <code>pyproject.toml</code>, installed with <code>python -m pip install -e ".[dev]"</code>.</li>
+          <li>The default run needs no network, no API key, and no other folder in the repository.</li>
+          <li><code>pytest</code> checks the methodology on hand-built samples, not only on the shipped output. <code>ruff</code> is the lint gate.</li>
+          <li>Tests are never weakened or deleted just to make CI pass.</li>
+        </ul>
+        <p class="source-line">Projects: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-var-es">market-risk-var-es</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-pnl-attribution">market-risk-pnl-attribution</a></p>
+      </div>
+    </section>
+
+    <section id="event-streaming" class="wrap">
+      <p class="section-index" aria-hidden="true">02</p>
+      <h2>Event streaming: in-memory bus and Kafka</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>One small <code>publish</code> / <code>consume</code> interface has two implementations: an in-memory bus for tests and the default demo, and a Kafka bus behind an optional extra.</li>
+          <li>A local Apache Kafka broker runs in KRaft mode from <code>docker-compose.yml</code>, with separate listeners for the host and for other containers.</li>
+          <li>A batch consumer can use a fresh group id and stop when the log is idle. A long-running service would keep a stable group id instead.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a></p>
+      </div>
+    </section>
+
+    <section id="data-lake" class="wrap">
+      <p class="section-index" aria-hidden="true">03</p>
+      <h2>Data lake layout: Parquet and ADLS-style paths</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>Files follow <code>{layer}/{dataset}/date=YYYY-MM-DD/part-000.parquet</code>, with <code>layer</code> one of bronze, silver, or gold.</li>
+          <li>The default writer uses a local directory. An Azure Data Lake Storage Gen2 writer is an optional extra with the same layout.</li>
+          <li>Silver keeps the first valid copy of each event id and records validation failures. The demo stops if any row is rejected.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a></p>
+      </div>
+    </section>
+
+    <section id="numerics" class="wrap">
+      <p class="section-index" aria-hidden="true">04</p>
+      <h2>Numerical precision</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>P&amp;L attribution uses decimal arithmetic. CSV values are parsed as exact decimal strings, and a binary <code>float</code> is rejected, so adding-up identities hold exactly.</li>
+          <li>Display rounding (half-even to cents) is kept separate from the identities, which are checked on unrounded values.</li>
+          <li>Quantile choice matters: the type 7 linear quantile and the tail-average ES are related but different estimators.</li>
+        </ul>
+        <p class="source-line">Projects: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-pnl-attribution">market-risk-pnl-attribution</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-var-es">market-risk-var-es</a></p>
+      </div>
+    </section>
+
+    <section id="ai-integration" class="wrap">
+      <p class="section-index" aria-hidden="true">05</p>
+      <h2>Optional model integration</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>An <code>Explainer</code> interface has a deterministic template as the default and an optional OpenAI-compatible client, selected only by an explicit flag and a key.</li>
+          <li>The request carries a few synthetic fields, not the whole data set. If the model call fails, the demo exits with an error instead of silently falling back to the template.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a></p>
+      </div>
+    </section>
+
+    <section id="delivery" class="wrap">
+      <p class="section-index" aria-hidden="true">06</p>
+      <h2>CI and static site delivery</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>GitHub Actions workflows are path-filtered per project, so a change in one folder does not run the others' tests.</li>
+          <li>This site is static HTML and CSS in <code>docs/</code>. A Pages workflow publishes <code>docs/</code> when it changes on <code>main</code>.</li>
+          <li>All internal links and assets use the <code>/demo/</code> base path so the site works as a GitHub project page.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">07</p>
+      <h2>Topics to add</h2>
+      <div class="measure">
+        <p>Technical topics from future projects will be added here, each with a link to the project that shows it.</p>
+        <p class="placeholder">No new entries yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="byline">Ricky Wong · Hong Kong SAR</p>
+      <ul class="contact-links">
+        <li><a href="/demo/wiki/business-domain.html">Business knowledge</a></li>
+        <li><a href="/demo/#projects">Projects</a></li>
+        <li><a href="https://www.linkedin.com/in/wkwong3">LinkedIn</a></li>
+        <li><a href="https://github.com/wkwong2018">GitHub</a></li>
+      </ul>
+      <p class="colophon">Newsreader and Atkinson Hyperlegible are used under the <a href="/demo/fonts/OFL.txt">SIL Open Font License</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
