@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technical knowledge · Ricky Wong</title>
-  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, and GitHub Pages.">
+  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, risk-array approximations, and GitHub Pages.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#1c4a42">
@@ -54,6 +54,7 @@
         <li><a href="#numerics">Numerical precision</a></li>
         <li><a href="#ai-integration">Optional model integration</a></li>
         <li><a href="#delivery">CI and static site delivery</a></li>
+        <li><a href="#span-margin">SPAN-inspired margin calculation</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -68,7 +69,7 @@
           <li><code>pytest</code> checks the methodology on hand-built samples, not only on the shipped output. <code>ruff</code> is the lint gate.</li>
           <li>Tests are never weakened or deleted just to make CI pass.</li>
         </ul>
-        <p class="source-line">Projects: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-var-es">market-risk-var-es</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-pnl-attribution">market-risk-pnl-attribution</a></p>
+        <p class="source-line">Projects: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-var-es">market-risk-var-es</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-streaming-lake">market-risk-streaming-lake</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-pnl-attribution">market-risk-pnl-attribution</a>, <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-span-margin">market-risk-span-margin</a></p>
       </div>
     </section>
 
@@ -135,8 +136,21 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="span-margin" class="wrap">
       <p class="section-index" aria-hidden="true">07</p>
+      <h2>SPAN-inspired margin calculation</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>The project uses the same standalone layout: a <code>src/</code> package, a <code>tests/</code> folder, and a <code>pyproject.toml</code>. <code>pytest</code> checks the risk array and the portfolio totals. <code>ruff</code> is the lint gate. The path-filtered workflow <code>market-risk-span-margin.yml</code> runs only when files under <code>market-risk-span-margin/</code> change.</li>
+          <li>Each risk-array cell is a delta-gamma-vega P&amp;L approximation, not a full reprice: quantity times (delta times the price change, plus one-half gamma times the price change squared, plus vega times the volatility shift). Seven price-scan fractions and three volatility shifts make 21 cells. Scan margin is the worst loss, floored at zero.</li>
+          <li>Instruments and positions are deterministic synthetic CSVs under <code>data/</code>. The default run reads those local files and makes no network call.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-span-margin">market-risk-span-margin</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">08</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Technical topics from future projects will be added here, each with a link to the project that shows it.</p>

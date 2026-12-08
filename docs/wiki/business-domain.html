@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Business domain knowledge · Ricky Wong</title>
-  <meta name="description" content="Business domain notes from Ricky Wong's market-risk portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, and factor attribution.">
+  <meta name="description" content="Business domain notes from Ricky Wong's market-risk portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, factor attribution, and SPAN-inspired initial margin.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#1c4a42">
@@ -54,6 +54,7 @@
         <li><a href="#pnl-explain">P&amp;L explain and attribution</a></li>
         <li><a href="#reporting-data">Risk reporting data</a></li>
         <li><a href="#ai-in-risk">Generative AI in risk workflows</a></li>
+        <li><a href="#span-margin">SPAN-inspired initial margin</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -140,8 +141,22 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="span-margin" class="wrap">
       <p class="section-index" aria-hidden="true">07</p>
+      <h2>SPAN-inspired initial margin</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>Initial margin in this demo is a scan-margin idea. Each instrument has a risk array of stressed price and volatility scenarios, and scan margin is the worst loss in that array. It is a portfolio collateral estimate, distinct from a one-day VaR or Expected Shortfall.</li>
+          <li>Intra-commodity credits and inter-commodity offsets are portfolio netting ideas: they reduce gross scan margin when positions offset. This demo uses a simplified fixed 20% intra-commodity credit and a 10% inter-commodity offset. Those rates are educational, not exchange-calibrated parameters.</li>
+          <li>A simple breach check compares stress P&amp;L with portfolio margin. Price shocks of &minus;15%, &minus;10%, +10%, and +15% are flagged when stress P&amp;L is worse than minus the portfolio margin.</li>
+          <li>This is an educational SPAN-inspired model. It is not official CME SPAN, not a licensed SPAN implementation, and not for live margining or regulatory use.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-span-margin">market-risk-span-margin</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">08</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Business domain topics from future projects will be added here, each with a link to the project that shows it.</p>
