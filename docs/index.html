@@ -170,6 +170,16 @@
         </figure>
       </article>
 
+      <article class="feature" id="market-risk-jvm-low-latency">
+        <p class="eyebrow">market-risk-jvm-low-latency</p>
+        <h3>Market risk JVM scenario calculator</h3>
+        <div class="measure">
+          <p>Synthetic scenario P&amp;L for a book of 12 fictional instruments, calculated in Java. Each position has a quantity, a price, and a factor beta. A factor shock moves a position by beta times the shock, capped at &plusmn;50% so one scenario cannot move a position by more than half its value. Scenario P&amp;L is the sum of quantity &times; price &times; move. The default shock grid runs from &minus;20% to +20%. On that book the delta exposure (sum of quantity &times; price &times; beta) is 308499.38 and the worst scenario loss is 61699.88. The calculation loop is low-allocation, not zero-GC: a measured run allocated 160 bytes across 20,000 calls. Fourteen tests passed. This is a single-factor demonstration, not a production risk model.</p>
+          <p class="source"><a href="https://github.com/wkwong2018/demo/tree/main/market-risk-jvm-low-latency">market-risk-jvm-low-latency on GitHub</a></p>
+        </div>
+        <!-- YouTube embed omitted: the walkthrough video is not uploaded yet. -->
+      </article>
+
       <h3 class="samples-heading">Other samples</h3>
       <dl class="samples">
         <div>
