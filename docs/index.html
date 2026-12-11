@@ -177,7 +177,24 @@
           <p>Synthetic scenario P&amp;L for a book of 12 fictional instruments, calculated in Java. Each position has a quantity, a price, and a factor beta. A factor shock moves a position by beta times the shock, capped at &plusmn;50% so one scenario cannot move a position by more than half its value. Scenario P&amp;L is the sum of quantity &times; price &times; move. The default shock grid runs from &minus;20% to +20%. On that book the delta exposure (sum of quantity &times; price &times; beta) is 308499.38 and the worst scenario loss is 61699.88. The calculation loop is low-allocation, not zero-GC: a measured run allocated 160 bytes across 20,000 calls. Fourteen tests passed. This is a single-factor demonstration, not a production risk model.</p>
           <p class="source"><a href="https://github.com/wkwong2018/demo/tree/main/market-risk-jvm-low-latency">market-risk-jvm-low-latency on GitHub</a></p>
         </div>
-        <!-- YouTube embed omitted: the walkthrough video is not uploaded yet. -->
+        <h4>JVM Low-Latency Scenario Risk | Market Risk Runtime Demo</h4>
+        <figure>
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/D5gc53FaaqU"
+              title="JVM Low-Latency Scenario Risk | Market Risk Runtime Demo"
+              width="560"
+              height="315"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              allowfullscreen></iframe>
+          </div>
+          <figcaption>
+            <a href="https://youtu.be/D5gc53FaaqU">Watch “JVM Low-Latency Scenario Risk | Market Risk Runtime Demo” on YouTube</a>
+            <span>About 4 minutes 26 seconds</span>
+          </figcaption>
+        </figure>
       </article>
 
       <h3 class="samples-heading">Other samples</h3>
