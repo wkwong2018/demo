@@ -1,0 +1,46 @@
+# Example Kubernetes manifest (demonstration only — not deployed anywhere).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: market-risk-jvm-low-latency
+  labels:
+    app: market-risk-jvm-low-latency
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: market-risk-jvm-low-latency
+  template:
+    metadata:
+      labels:
+        app: market-risk-jvm-low-latency
+    spec:
+      containers:
+        - name: risk-api
+          image: market-risk-jvm-low-latency:1.0.0
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /risk/demo
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: market-risk-jvm-low-latency
+spec:
+  selector:
+    app: market-risk-jvm-low-latency
+  ports:
+    - port: 80
+      targetPort: 8080
