@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Business domain knowledge · Ricky Wong</title>
-  <meta name="description" content="Business domain notes from Ricky Wong's market-risk portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, factor attribution, and SPAN-inspired initial margin.">
+  <meta name="description" content="Business domain notes from Ricky Wong's market-risk portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, factor attribution, SPAN-inspired initial margin, and single-factor scenario P&amp;L.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#1c4a42">
@@ -55,6 +55,7 @@
         <li><a href="#reporting-data">Risk reporting data</a></li>
         <li><a href="#ai-in-risk">Generative AI in risk workflows</a></li>
         <li><a href="#span-margin">SPAN-inspired initial margin</a></li>
+        <li><a href="#scenario-pnl">Single-factor scenario P&amp;L</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -155,8 +156,22 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="scenario-pnl" class="wrap">
       <p class="section-index" aria-hidden="true">08</p>
+      <h2>Single-factor scenario P&amp;L</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>A scenario shock is a factor move, such as &minus;10%. Each position's percentage move is its beta times that shock, capped at &plusmn;50% so one scenario cannot move a position by more than half its value.</li>
+          <li>Scenario P&amp;L is the sum over positions of quantity &times; price &times; move. Worst scenario loss is the largest loss on the grid, floored at 0, so an all-gain grid does not report a loss.</li>
+          <li>Delta exposure is the sum of quantity &times; price &times; beta. It is a sensitivity, not a loss quantile, and it is not a one-day VaR or an Expected Shortfall.</li>
+          <li>The bundled book has 12 synthetic positions. On the default grid, from &minus;20% to +20%, the delta exposure is 308499.38 and the worst scenario loss is 61699.88. The instruments are fictional. This is a single-factor demonstration, not a production risk model.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-jvm-low-latency">market-risk-jvm-low-latency</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">09</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Business domain topics from future projects will be added here, each with a link to the project that shows it.</p>

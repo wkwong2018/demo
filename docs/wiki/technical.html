@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technical knowledge · Ricky Wong</title>
-  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, risk-array approximations, and GitHub Pages.">
+  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, risk-array approximations, a low-allocation Java scenario engine, and GitHub Pages.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#1c4a42">
@@ -55,6 +55,7 @@
         <li><a href="#ai-integration">Optional model integration</a></li>
         <li><a href="#delivery">CI and static site delivery</a></li>
         <li><a href="#span-margin">SPAN-inspired margin calculation</a></li>
+        <li><a href="#jvm-scenario">Low-allocation JVM scenario engine</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -149,8 +150,21 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="jvm-scenario" class="wrap">
       <p class="section-index" aria-hidden="true">08</p>
+      <h2>Low-allocation JVM scenario engine</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>The project is Java 21 and Spring Boot 3.3.5, built with Maven. Positions are stored as parallel primitive arrays. The hot loop writes into caller-owned arrays and reuses a scratch buffer, so it allocates nothing inside the loop. A measured run allocated 160 bytes across 20,000 calls. That is low-allocation, not a zero-GC claim: loading the CSV and writing JSON still allocate.</li>
+          <li>The HTTP layer keeps one engine per request thread. JUnit checks the hand calculation, the &plusmn;50% move cap, empty and invalid inputs, and the API. Fourteen tests passed. The path-filtered workflow <code>market-risk-jvm-low-latency.yml</code> runs <code>mvn -B test</code> and the demo jar only when this folder or that workflow changes.</li>
+          <li>The default run reads a bundled synthetic CSV and makes no network call. A Dockerfile and a Kubernetes manifest are examples only; they are not a deployed service.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/market-risk-jvm-low-latency">market-risk-jvm-low-latency</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">09</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Technical topics from future projects will be added here, each with a link to the project that shows it.</p>
