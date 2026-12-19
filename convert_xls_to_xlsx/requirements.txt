@@ -1,0 +1,5 @@
+# Reading legacy .xls and writing .xlsx (the converter itself)
+xlrd>=2.0.1
+openpyxl>=3.1
+# Only needed to (re)generate the synthetic sample.xls via make_sample.py
+xlwt>=1.3.0
