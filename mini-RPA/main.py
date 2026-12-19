@@ -1,153 +1,267 @@
+#!/usr/bin/env python3
+"""mini-RPA: offline trade-limit checker using synthetic data only.
+
+Reads trades from a CSV file (default) or a built-in synthetic API
+response, then checks four rules: position limit, restricted symbols,
+notional threshold, and market hours. It never connects to a network
+or a real trading system.
+
+Exit codes: 0 = no violations, 1 = violations found,
+2 = input/config/API error (nothing was checked).
+"""
+
+import argparse
 import csv
 import json
-import sqlite3
-import threading
-import time
-from datetime import datetime
-from queue import Queue
-from urllib import request
-from concurrent.futures import ThreadPoolExecutor
+import sys
+from dataclasses import dataclass
+from datetime import datetime, time
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
-# quick hack: stream rows to avoid memory blowup
-def stream_trades_from_file(file_path="trades.csv"):
-    with open(file_path, newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            yield row
+BASE_DIR = Path(__file__).resolve().parent
+REQUIRED_COLUMNS = ("id", "symbol", "quantity", "price", "timestamp")
 
-# TODO: handle DB connection pooling if we scale this
-def read_trades_from_db(db_path="trades.db"):
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    cur.execute("CREATE TABLE IF NOT EXISTS trades (id TEXT, symbol TEXT, quantity INTEGER, price REAL, timestamp TEXT)")
-    cur.execute("SELECT * FROM trades")
-    for row in cur.fetchall():
-        yield {
-            "id": row[0], "symbol": row[1],
-            "quantity": row[2], "price": row[3],
-            "timestamp": row[4]
-        }
-    conn.close()
+# Built-in synthetic payload returned by the offline "API" source.
+SYNTHETIC_API_TRADES = [
+    {"id": "API-001", "symbol": "ALPHA", "quantity": 100,
+     "price": "25.00", "timestamp": "2026-01-05T10:00:00"},
+    {"id": "API-002", "symbol": "XYZR", "quantity": 10,
+     "price": "10.00", "timestamp": "2026-01-05T10:05:00"},
+]
 
-# TODO: handle auth headers if endpoints require tokens
-class ApiFetcher:
-    def __init__(self, urls):
-        self.urls = urls
-        self.results = {}
-        self.lock = threading.Lock()
 
-    def fetch(self, url):
-        try:
-            with request.urlopen(url, timeout=5) as resp:
-                data = json.loads(resp.read().decode())
-                with self.lock:
-                    self.results[url] = data
-        except Exception as e:
-            with self.lock:
-                self.results[url] = {"error": str(e)}
+class CheckerError(Exception):
+    """Fatal error: the run cannot check anything (exit code 2)."""
 
-    def fetch_all(self):
-        threads = []
-        for url in self.urls:
-            t = threading.Thread(target=self.fetch, args=(url,))
-            threads.append(t)
-            t.start()
-        for t in threads:
-            t.join()
-        return self.results
 
-# TODO: consider using a proper rule engine if this grows
-def check_rules(trade, config):
-    violations = []
+@dataclass(frozen=True)
+class Config:
+    position_limit: int
+    restricted_symbols: frozenset
+    notional_threshold: Decimal
+    market_start: time
+    market_end: time
+
+
+@dataclass(frozen=True)
+class Violation:
+    trade_id: str
+    rule: str
+    detail: str
+
+
+def _positive_int(value, name):
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise CheckerError(f"config {name} must be a positive integer")
+    return value
+
+
+def _positive_decimal(value, name):
     try:
-        qty = int(trade["quantity"])
-        price = float(trade["price"])
-        notional = qty * price
-        ts = datetime.fromisoformat(trade["timestamp"])
+        number = Decimal(str(value))
+    except InvalidOperation:
+        raise CheckerError(f"config {name} must be a number") from None
+    if not number.is_finite() or number <= 0:
+        raise CheckerError(f"config {name} must be positive and finite")
+    return number
 
-        # Rule 1: Position limit
-        if qty > config["position_limit"]:
-            violations.append(f"{trade['id']} violates POSITION_LIMIT")
 
-        # Rule 2: Restricted symbols
-        if trade["symbol"] in config["restricted_symbols"]:
-            violations.append(f"{trade['id']} uses RESTRICTED_SYMBOL")
+def _parse_clock(value, name):
+    try:
+        return datetime.strptime(str(value), "%H:%M").time()
+    except ValueError:
+        raise CheckerError(f"config {name} must be HH:MM") from None
 
-        # Rule 3: Notional threshold
-        if notional > config["notional_threshold"]:
-            violations.append(f"{trade['id']} exceeds NOTIONAL_THRESHOLD")
 
-        # Rule 4: Market hours
-        market_start = datetime.strptime(config["market_hours"]["start"], "%H:%M").time()
-        market_end = datetime.strptime(config["market_hours"]["end"], "%H:%M").time()
-        if not (market_start <= ts.time() <= market_end):
-            violations.append(f"{trade['id']} is OUTSIDE_MARKET_HOURS")
+def load_config(path):
+    """Load and validate config.json; raise CheckerError on any problem."""
+    try:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise CheckerError(f"config file not found: {path}") from None
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CheckerError(f"cannot read config {path}: {exc}") from None
+    if not isinstance(raw, dict):
+        raise CheckerError("config must be a JSON object")
+    symbols = raw.get("restricted_symbols")
+    if not isinstance(symbols, list) or not all(
+            isinstance(s, str) and s.strip() for s in symbols):
+        raise CheckerError(
+            "config restricted_symbols must be a list of symbol strings")
+    hours = raw.get("market_hours")
+    if not isinstance(hours, dict):
+        raise CheckerError("config market_hours must be an object")
+    start = _parse_clock(hours.get("start"), "market_hours.start")
+    end = _parse_clock(hours.get("end"), "market_hours.end")
+    if start >= end:
+        raise CheckerError("config market_hours.start must be before end")
+    return Config(
+        position_limit=_positive_int(
+            raw.get("position_limit"), "position_limit"),
+        restricted_symbols=frozenset(s.strip().upper() for s in symbols),
+        notional_threshold=_positive_decimal(
+            raw.get("notional_threshold"), "notional_threshold"),
+        market_start=start,
+        market_end=end,
+    )
 
-    except Exception as e:
-        violations.append(f"{trade.get('id', 'unknown')} has ERROR: {str(e)}")
 
+def read_trades_csv(path):
+    """Return raw trade dicts from CSV; fatal errors raise CheckerError."""
+    try:
+        handle = open(path, newline="", encoding="utf-8-sig")
+    except FileNotFoundError:
+        raise CheckerError(f"trades file not found: {path}") from None
+    except OSError as exc:
+        raise CheckerError(f"cannot read trades file {path}: {exc}") from None
+    with handle:
+        reader = csv.DictReader(handle)
+        missing = [c for c in REQUIRED_COLUMNS
+                   if c not in (reader.fieldnames or [])]
+        if missing:
+            raise CheckerError(
+                f"{path} is missing column(s): {', '.join(missing)}")
+        return list(reader)
+
+
+def fetch_synthetic_api_trades(simulate_failure=False):
+    """Offline stand-in for an API call; never touches the network."""
+    if simulate_failure:
+        raise CheckerError(
+            "synthetic API request failed (simulated); no trades checked")
+    return [dict(trade) for trade in SYNTHETIC_API_TRADES]
+def _parse_trade(raw):
+    """Validate one raw record; return (id, symbol, qty, price, timestamp).
+
+    Raises ValueError with a human-readable reason for bad records.
+    Quantity may be signed (buy/sell); limits use its absolute value.
+    """
+    if not isinstance(raw, dict) or None in raw:
+        raise ValueError("record has extra fields")
+    trade_id = str(raw.get("id") or "").strip()
+    symbol = str(raw.get("symbol") or "").strip().upper()
+    if not trade_id:
+        raise ValueError("missing id")
+    if not symbol:
+        raise ValueError("missing symbol")
+    raw_qty = raw.get("quantity")
+    if isinstance(raw_qty, bool):
+        raise ValueError("quantity must be a non-zero integer")
+    try:
+        quantity = int(str(raw_qty).strip(), 10)
+    except (TypeError, ValueError):
+        raise ValueError("quantity must be a non-zero integer") from None
+    if quantity == 0:
+        raise ValueError("quantity must be a non-zero integer")
+    try:
+        price = Decimal(str(raw.get("price")).strip())
+    except InvalidOperation:
+        raise ValueError("price must be a positive number") from None
+    if not price.is_finite() or price <= 0:
+        raise ValueError("price must be a positive number")
+    try:
+        timestamp = datetime.fromisoformat(str(raw.get("timestamp")).strip())
+    except (TypeError, ValueError):
+        raise ValueError("timestamp must be ISO 8601") from None
+    return trade_id, symbol, quantity, price, timestamp
+
+
+def check_trade(raw, config, row_label=""):
+    """Check one record against the four rules; return Violations.
+
+    A malformed record yields one INVALID_RECORD violation instead of
+    aborting the whole run, so other trades are still checked.
+    """
+    fallback_id = str(raw.get("id") or "").strip() if isinstance(raw, dict) \
+        else ""
+    try:
+        trade_id, symbol, quantity, price, timestamp = _parse_trade(raw)
+    except ValueError as exc:
+        where = f"{row_label}: " if row_label else ""
+        return [Violation(fallback_id or "unknown", "INVALID_RECORD",
+                          f"{where}{exc}")]
+    violations = []
+    if abs(quantity) > config.position_limit:
+        violations.append(Violation(
+            trade_id, "POSITION_LIMIT",
+            f"|quantity| {abs(quantity)} > limit {config.position_limit}"))
+    if symbol in config.restricted_symbols:
+        violations.append(Violation(
+            trade_id, "RESTRICTED_SYMBOL", f"{symbol} is restricted"))
+    notional = abs(quantity) * price
+    if notional > config.notional_threshold:
+        violations.append(Violation(
+            trade_id, "NOTIONAL_THRESHOLD",
+            f"notional {notional} > threshold "
+            f"{config.notional_threshold}"))
+    # Wall-clock time as written; no timezone conversion (see README).
+    if not config.market_start <= timestamp.time() <= config.market_end:
+        violations.append(Violation(
+            trade_id, "OUTSIDE_MARKET_HOURS",
+            f"{timestamp.time():%H:%M:%S} outside "
+            f"{config.market_start:%H:%M}-{config.market_end:%H:%M}"))
     return violations
 
-# TODO: support JSON export for downstream systems
-def export_violations(violations, path="violations.csv", chunk_size=1000):
-    with open(path, "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["violation"])
-        chunk = []
-        for v in violations:
-            chunk.append([v])
-            if len(chunk) >= chunk_size:
-                writer.writerows(chunk)
-                chunk = []
-        if chunk:
-            writer.writerows(chunk)
 
-# TODO: log job duration for performance tracking
-def process_job(source, config):
-    if source == "file":
-        trades = stream_trades_from_file()
-    elif source == "db":
-        trades = read_trades_from_db()
-    elif source == "api":
-        fetcher = ApiFetcher(config["api_endpoints"])
-        api_data = fetcher.fetch_all()
-        trades = (t for url in config["api_endpoints"] for t in api_data.get(url, []) if isinstance(t, dict))
-    else:
-        trades = []
-
+def check_trades(raw_trades, config):
     violations = []
-    for trade in trades:
-        violations.extend(check_rules(trade, config))
+    for index, raw in enumerate(raw_trades, start=1):
+        violations.extend(check_trade(raw, config, row_label=f"row {index}"))
+    return violations
 
-    export_violations(violations)
-    print(f"Processed {len(violations)} violations")
 
-# TODO: add cron integration or argparse for CLI control
-def main():
-    with open("config.json") as f:
-        config = json.load(f)
+def write_violations_csv(violations, path):
+    try:
+        with open(path, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["trade_id", "rule", "detail"])
+            for v in violations:
+                writer.writerow([v.trade_id, v.rule, v.detail])
+    except OSError as exc:
+        raise CheckerError(f"cannot write output {path}: {exc}") from None
 
-    # Simulate job queue with max 10 inflight jobs
-    job_queue = Queue(maxsize=10)
 
-    def worker():
-        while True:
-            try:
-                job = job_queue.get(timeout=1)
-                process_job(job["source"], config)
-                job_queue.task_done()
-            except:
-                pass
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Offline synthetic trade-limit checker (mini-RPA).")
+    parser.add_argument("--source", choices=("file", "api"), default="file",
+                        help="file = CSV input (default); "
+                             "api = built-in synthetic offline response")
+    parser.add_argument("--input", default=None,
+                        help="trades CSV path (default: trades.csv "
+                             "beside main.py)")
+    parser.add_argument("--config", default=None,
+                        help="config path (default: config.json "
+                             "beside main.py)")
+    parser.add_argument("--output", default=None,
+                        help="also write violations to this CSV path")
+    parser.add_argument("--simulate-api-failure", action="store_true",
+                        help="with --source api, simulate an API failure")
+    return parser.parse_args(argv)
 
-    threading.Thread(target=worker, daemon=True).start()
 
-    # Submit a few demo jobs
-    job_queue.put({"source": "file"})
-    job_queue.put({"source": "db"})
-    job_queue.put({"source": "api"})
+def main(argv=None):
+    args = parse_args(argv)
+    try:
+        config = load_config(args.config or BASE_DIR / "config.json")
+        if args.source == "api":
+            raw_trades = fetch_synthetic_api_trades(
+                simulate_failure=args.simulate_api_failure)
+        else:
+            raw_trades = read_trades_csv(args.input or BASE_DIR / "trades.csv")
+        violations = check_trades(raw_trades, config)
+        if args.output:
+            write_violations_csv(violations, args.output)
+    except CheckerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    for v in violations:
+        print(f"{v.trade_id}: {v.rule} - {v.detail}")
+    print(f"Checked {len(raw_trades)} trade(s); "
+          f"{len(violations)} violation(s).")
+    return 1 if violations else 0
 
-    job_queue.join()
-    print("All jobs done.")
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
