@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Converted output; sample.xls itself is committed on purpose
+sample.xlsx
