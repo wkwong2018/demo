@@ -1,8 +1,3 @@
-yfinance
-pandas
-numpy
-TA-Lib
-requests 
-beautifulsoup4
-lxml
-html5lib
+# No third-party dependencies: Python 3.10+ standard library only.
+# Indicators (SMA, RSI, momentum) are implemented in pure Python,
+# so TA-Lib / pandas / yfinance are not required.
