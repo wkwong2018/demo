@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Business domain knowledge · Ricky Wong</title>
-  <meta name="description" content="Business domain notes from Ricky Wong's market-risk portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, factor attribution, SPAN-inspired initial margin, and single-factor scenario P&amp;L.">
+  <meta name="description" content="Business domain notes from Ricky Wong's portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, factor attribution, SPAN-inspired initial margin, single-factor scenario P&amp;L, and crypto exchange order matching.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0b1f3a">
@@ -56,6 +56,7 @@
         <li><a href="#ai-in-risk">Generative AI in risk workflows</a></li>
         <li><a href="#span-margin">SPAN-inspired initial margin</a></li>
         <li><a href="#scenario-pnl">Single-factor scenario P&amp;L</a></li>
+        <li><a href="#crypto-exchange">Crypto exchange order matching</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -170,8 +171,23 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="crypto-exchange" class="wrap">
       <p class="section-index" aria-hidden="true">09</p>
+      <h2>Crypto exchange order matching</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>This service trades one synthetic pair, BTC-USDT, with synthetic accounts and synthetic prices. It never connects to a real exchange, broker API, live market data, or any paid service.</li>
+          <li>Limit and market orders can buy or sell. Matching uses price-time priority: best price first, and within a price level the earliest order fills first. Trades execute at the resting order's price, so a crossing limit order keeps its price improvement.</li>
+          <li>A limit buy reserves its full quote-currency cost and any sell reserves the base currency, so a resting order is always fully backed and reserved funds cannot be spent twice. A market buy is priced against the current asks before it trades. Orders that cannot be funded are rejected with a reason and reserve nothing.</li>
+          <li>Cancellation of a resting order releases the reservation for the unfilled remainder. A fully filled order reports that it cannot be cancelled. Market orders never rest: any unfilled remainder is cancelled and its reservation released.</li>
+          <li>The service keeps an in-memory trade ledger and an aggregated order-book view. Persistence, networking or an HTTP API, multiple symbols, fees, margin, self-trade prevention, and any real market connectivity are out of scope.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/crypto-exchange-trading-service">crypto-exchange-trading-service</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">10</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Business domain topics from future projects will be added here, each with a link to the project that shows it.</p>

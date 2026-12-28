@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technical knowledge · Ricky Wong</title>
-  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, risk-array approximations, a low-allocation Java scenario engine, and GitHub Pages.">
+  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, risk-array approximations, a low-allocation Java scenario engine, an in-memory crypto exchange matching engine, and GitHub Pages.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0b1f3a">
@@ -56,6 +56,7 @@
         <li><a href="#delivery">CI and static site delivery</a></li>
         <li><a href="#span-margin">SPAN-inspired margin calculation</a></li>
         <li><a href="#jvm-scenario">Low-allocation JVM scenario engine</a></li>
+        <li><a href="#crypto-exchange">In-memory crypto exchange matching engine</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -163,8 +164,21 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="crypto-exchange" class="wrap">
       <p class="section-index" aria-hidden="true">09</p>
+      <h2>In-memory crypto exchange matching engine</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>The project is Python 3.10+ and the standard library only. <code>exchange.py</code> holds accounts, order entry, matching, settlement, cancellation, and the book and ledger views. <code>demo.py</code> runs a scripted end-to-end scenario. <code>python3 -m unittest -v</code> runs 18 tests covering priority rules, partial fills, market orders, balance checks, and cancellation.</li>
+          <li>Money and quantities use <code>Decimal</code> end to end, so balances never accumulate binary floating-point error. A single lock around order entry keeps matching and settlement atomic if callers use multiple threads.</li>
+          <li>Funds move from available to reserved when an order is accepted, settle out of the reservation on each fill, and return on cancellation. Order states are <code>OPEN</code>, <code>PARTIALLY_FILLED</code>, <code>FILLED</code>, <code>CANCELLED</code>, and <code>REJECTED</code>, with a human-readable reason on rejection. The default run needs no network, no API key, and no dependency install.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/crypto-exchange-trading-service">crypto-exchange-trading-service</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">10</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Technical topics from future projects will be added here, each with a link to the project that shows it.</p>
