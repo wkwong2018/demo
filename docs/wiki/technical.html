@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technical knowledge · Ricky Wong</title>
-  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, risk-array approximations, a low-allocation Java scenario engine, an in-memory crypto exchange matching engine, and GitHub Pages.">
+  <meta name="description" content="Technical notes from Ricky Wong's portfolio projects: Python packaging and tests, Kafka-style event buses, Parquet data lakes, exact decimal arithmetic, risk-array approximations, a low-allocation Java scenario engine, an in-memory crypto exchange matching engine, a synthetic post-trade lifecycle, and GitHub Pages.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0b1f3a">
@@ -57,6 +57,7 @@
         <li><a href="#span-margin">SPAN-inspired margin calculation</a></li>
         <li><a href="#jvm-scenario">Low-allocation JVM scenario engine</a></li>
         <li><a href="#crypto-exchange">In-memory crypto exchange matching engine</a></li>
+        <li><a href="#post-trade">Synthetic post-trade lifecycle engine</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -177,8 +178,21 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="post-trade" class="wrap">
       <p class="section-index" aria-hidden="true">10</p>
+      <h2>Synthetic post-trade lifecycle engine</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>The project is Python and the standard library only. <code>post_trade.py</code> holds confirmation, allocation, clearing, T+1 settlement, and the text report. <code>demo.py</code> runs four synthetic executed trades. <code>python3 -m unittest -v</code> runs 9 tests covering exact allocation sums, a ratio-mismatch break, Decimal cash, buy and sell clearing signs, T+1 weekend handling, a settlement-failure reason, and the report sections.</li>
+          <li>Amounts use <code>Decimal</code> and are quantised to cents. Allocation uses largest-remainder so integer parts sum exactly to the trade quantity. A ratio total that is not 1, within a tiny tolerance for repeating thirds, is an allocation-mismatch break.</li>
+          <li>Clearing writes signed securities and cash per account: a buy is positive securities and negative cash; a sell is the reverse. The T+1 due date is the next business day with Saturday and Sunday skipped. Status history is stored on each confirmation. The default run needs no network, no API key, and no dependency install.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/post-trade-lifecycle">post-trade-lifecycle</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">11</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Technical topics from future projects will be added here, each with a link to the project that shows it.</p>
