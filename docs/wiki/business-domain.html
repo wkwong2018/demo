@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Business domain knowledge · Ricky Wong</title>
-  <meta name="description" content="Business domain notes from Ricky Wong's portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, factor attribution, SPAN-inspired initial margin, single-factor scenario P&amp;L, and crypto exchange order matching.">
+  <meta name="description" content="Business domain notes from Ricky Wong's portfolio projects: VaR, Expected Shortfall, backtesting, book limits, P&amp;L explain, factor attribution, SPAN-inspired initial margin, single-factor scenario P&amp;L, crypto exchange order matching, and post-trade lifecycle.">
   <meta name="author" content="Ricky Wong">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0b1f3a">
@@ -57,6 +57,7 @@
         <li><a href="#span-margin">SPAN-inspired initial margin</a></li>
         <li><a href="#scenario-pnl">Single-factor scenario P&amp;L</a></li>
         <li><a href="#crypto-exchange">Crypto exchange order matching</a></li>
+        <li><a href="#post-trade">Post-trade lifecycle</a></li>
         <li><a href="#to-add">Topics to add</a></li>
       </ol>
     </section>
@@ -186,8 +187,23 @@
       </div>
     </section>
 
-    <section id="to-add" class="wrap">
+    <section id="post-trade" class="wrap">
       <p class="section-index" aria-hidden="true">10</p>
+      <h2>Post-trade lifecycle</h2>
+      <div class="measure">
+        <ul class="detail-list">
+          <li>This demo starts after execution. Each synthetic trade is already filled, and the lifecycle then covers confirmation, allocation, clearing, T+1 settlement, and break reporting. Order entry and matching are out of scope.</li>
+          <li>Each confirmation walks captured, confirmed, allocated, cleared, then settled or failed. The full status history is kept, not only the final state.</li>
+          <li>A block trade is split across synthetic accounts by ratio. Largest-remainder allocation keeps the parts summing exactly to the trade quantity: T-002's 500 split into thirds is 167/167/166. Ratios that do not sum to 1 are a break, not a silent rounding: T-003's ratios sum to 0.9, so 300 units stay unallocated.</li>
+          <li>Clearing is per account. A buy receives securities and pays cash; a sell delivers securities and receives cash. Amounts use Decimal. Settlement is scheduled T+1, skipping weekends. T-001 and T-002 settle, due 2026-12-30. T-004 fails settlement because ACC-C has insufficient securities (synthetic).</li>
+          <li>Allocation mismatches and settlement failures are collected as breaks with reasons. A broken trade still appears in the report with status failed. Every trade, account, symbol, and amount is synthetic. This is not a live clearing or settlement system.</li>
+        </ul>
+        <p class="source-line">Project: <a href="https://github.com/wkwong2018/demo/tree/main/post-trade-lifecycle">post-trade-lifecycle</a></p>
+      </div>
+    </section>
+
+    <section id="to-add" class="wrap">
+      <p class="section-index" aria-hidden="true">11</p>
       <h2>Topics to add</h2>
       <div class="measure">
         <p>Business domain topics from future projects will be added here, each with a link to the project that shows it.</p>
